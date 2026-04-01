@@ -235,3 +235,12 @@ input:focus {
   border-top: 2px solid var(--primary-orange);
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Rating stars */
+.rating-star:hover {
+  transform: scale(1.2);
+  color: var(--primary-yellow) !important;
+}
+.rating-star.active {
+  filter: drop-shadow(0 0 8px var(--primary-yellow));
+}

@@ -143,6 +143,14 @@ export const useStore = create(
         await deleteDoc(orderRef);
       },
 
+      updateOrderRating: async (id, rating, feedback) => {
+        const orderRef = doc(db, "orders", id);
+        await updateDoc(orderRef, {
+          rating: rating,
+          feedback: feedback || ""
+        });
+      },
+
       deleteBillBook: async (id) => {
         const bookRef = doc(db, "billBooks", id);
         await deleteDoc(bookRef);

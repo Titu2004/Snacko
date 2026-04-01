@@ -1,15 +1,66 @@
 import React, { useState } from 'react';
 import { useStore } from '../store';
-import { Lock, Trash2 } from 'lucide-react';
+import { Lock, Trash2, LogOut, BarChart3, ClipboardList, BookOpen, Archive } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function Dashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('owner_auth') === 'true');
   const [password, setPassword] = useState('');
-  const [viewMode, setViewMode] = useState('active'); // 'active' or 'billbooks'
+  const [viewMode, setViewMode] = useState('active'); // 'active', 'billbooks', 'analytics'
   
   const { orders, updateOrderStatus, archiveOrders, billBooks, deleteBillBook, deleteOrder } = useStore();
   const navigate = useNavigate();
+
+  // Aggregate all orders for analytics
+  const allOrders = [...orders];
+  billBooks.forEach(book => {
+    if (book.orders) allOrders.push(...book.orders);
+  });
+
+  // 1. Top Selected Item
+  const itemCounts = {};
+  allOrders.forEach(order => {
+    order.items?.forEach(item => {
+      itemCounts[item.name] = (itemCounts[item.name] || 0) + 1;
+    });
+  });
+  const topItem = Object.entries(itemCounts).sort((a,b) => b[1] - a[1])[0] || ["No data", 0];
+
+  // 2. Peak Time of Sales
+  const hourlySales = {};
+  allOrders.forEach(order => {
+    if (order.timestamp) {
+      const date = new Date(order.timestamp);
+      if (!isNaN(date.getTime())) {
+        const hour = date.getHours();
+        hourlySales[hour] = (hourlySales[hour] || 0) + 1;
+      }
+    }
+  });
+  const peakHourVal = Object.entries(hourlySales).sort((a,b) => b[1] - a[1])[0] || [null, 0];
+  const formatHour = (h) => {
+    if (h === null) return "N/A";
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour} ${ampm}`;
+  };
+
+  // 3. Customer Satisfaction Analysis
+  const ratedOrders = allOrders.filter(o => o.rating);
+  const avgRating = ratedOrders.length > 0 
+    ? (ratedOrders.reduce((sum, o) => sum + o.rating, 0) / ratedOrders.length).toFixed(1) 
+    : "N/A";
+  
+  const getSatisfactionStatus = (rating) => {
+    if (rating === "N/A") return "No Ratings Yet";
+    const val = parseFloat(rating);
+    if (val >= 4.5) return { label: "Elite", color: "#4caf50", text: "Customers are absolutely loving the heat! Keep it up." };
+    if (val >= 3.5) return { label: "Good", color: "#81c784", text: "Mostly positive feedback. Minor tweaks could help." };
+    if (val >= 2.5) return { label: "Average", color: "#ffeb3b", text: "Mixed reviews. Check product quality and delivery speed." };
+    return { label: "Action Required", color: "#f44336", text: "Satisfaction is low. Immediate attention to service needed." };
+  };
+  const satisfaction = getSatisfactionStatus(avgRating);
 
   const handleConfirmDelete = (callback) => {
     const code = window.prompt("To confirm deletion, please type: Snacko");
@@ -30,21 +81,9 @@ export default function Dashboard() {
     }
   };
 
-  const handleActionMenu = (e) => {
-    const action = e.target.value;
-    if (action === 'clear') {
-      if(window.confirm("Archive all current orders to a Bill Book?")) {
-        archiveOrders();
-      }
-    } else if (action === 'view_books') {
-      setViewMode('billbooks');
-    } else if (action === 'view_active') {
-      setViewMode('active');
-    } else if (action === 'logout') {
-      localStorage.removeItem('owner_auth');
-      setIsAuthenticated(false);
-    }
-    e.target.value = ""; // reset dropdown
+  const handleLogout = () => {
+    localStorage.removeItem('owner_auth');
+    setIsAuthenticated(false);
   };
 
   if (!isAuthenticated) {
@@ -77,22 +116,139 @@ export default function Dashboard() {
     <div className="animate-slide" style={{ paddingBottom: 100 }}>
       <div className="flex-between mb-4">
         <h2 className="text-yellow" style={{ fontSize: '2rem' }}>Dashboard</h2>
-        
-        <select 
-          onChange={handleActionMenu} 
-          className="btn secondary" 
-          style={{ padding: '8px 12px', background: 'var(--bg-card)', color: 'white', borderColor: 'var(--primary-orange)' }}
-          value=""
-        >
-          <option value="" disabled>Actions...</option>
-          {viewMode === 'active' && <option value="clear">Clear Current Page to Bill Book</option>}
-          {viewMode === 'active' && <option value="view_books">View All Bill Books</option>}
-          {viewMode === 'billbooks' && <option value="view_active">View Active Orders</option>}
-          <option value="logout">Logout</option>
-        </select>
+        <button onClick={handleLogout} className="icon-btn" style={{ border: 'none', background: 'rgba(215,35,35,0.1)', color: 'var(--primary-red)' }}>
+          <LogOut size={20} />
+        </button>
       </div>
 
-      {viewMode === 'active' ? (
+      <nav style={{ display: 'flex', gap: 8, background: 'rgba(0,0,0,0.3)', padding: 6, borderRadius: 16, marginBottom: 24 }}>
+        {[
+          { id: 'active', label: 'Active', icon: <ClipboardList size={18} /> },
+          { id: 'billbooks', label: 'Bills', icon: <BookOpen size={18} /> },
+          { id: 'analytics', label: 'Analysis', icon: <BarChart3 size={18} /> }
+        ].map(tab => (
+          <button 
+            key={tab.id}
+            onClick={() => setViewMode(tab.id)}
+            className="btn"
+            style={{ 
+              flex: 1, 
+              padding: '12px 0', 
+              fontSize: '0.8rem', 
+              display: 'flex', 
+              flexDirection: 'column', 
+              alignItems: 'center', 
+              gap: 4,
+              background: viewMode === tab.id ? 'var(--primary-orange)' : 'transparent',
+              boxShadow: 'none',
+              border: 'none',
+              color: viewMode === tab.id ? 'white' : 'var(--text-muted)',
+              transition: 'all 0.3s'
+            }}
+          >
+            {tab.icon}
+            <span style={{ fontWeight: viewMode === tab.id ? 800 : 400 }}>{tab.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {viewMode === 'active' && orders.length > 0 && (
+        <button 
+          className="btn secondary w-full mb-4" 
+          style={{ gap: 8, borderColor: 'var(--primary-yellow)', color: 'var(--primary-yellow)' }}
+          onClick={() => { if(window.confirm("Archive all current orders to a Bill Book?")) archiveOrders(); }}
+        >
+          <Archive size={18} /> Archive All to Bill Book
+        </button>
+      )}
+
+      {viewMode === 'analytics' ? (
+        <div className="animate-slide">
+          <h3 className="text-orange mb-4">Data Analytics</h3>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
+            <div className="glass-card" style={{ padding: 16, textAlign: 'center' }}>
+              <div className="text-muted mb-1" style={{ fontSize: '0.8rem' }}>Top Selected Item</div>
+              <div className="text-yellow" style={{ fontSize: '1.2rem', fontWeight: 800 }}>{topItem[0]}</div>
+              <div className="text-muted" style={{ fontSize: '0.75rem' }}>{topItem[1]} orders</div>
+            </div>
+            <div className="glass-card" style={{ padding: 16, textAlign: 'center' }}>
+              <div className="text-muted mb-1" style={{ fontSize: '0.8rem' }}>Peak Sales Time</div>
+              <div className="text-orange" style={{ fontSize: '1.2rem', fontWeight: 800 }}>{formatHour(peakHourVal[0])}</div>
+              <div className="text-muted" style={{ fontSize: '0.75rem' }}>Most active hour</div>
+            </div>
+          </div>
+
+          <div className="glass-card mb-4" style={{ padding: 24 }}>
+            <div className="flex-between mb-4">
+              <h4 className="text-yellow mb-0">Customer Satisfaction</h4>
+              <div style={{ background: satisfaction.color || 'var(--bg-card)', color: '#000', padding: '4px 12px', borderRadius: 20, fontWeight: 800, fontSize: '0.8rem' }}>
+                {satisfaction.label || "N/A"}
+              </div>
+            </div>
+
+            <div className="flex-between" style={{ background: 'rgba(0,0,0,0.2)', padding: 16, borderRadius: 12, marginBottom: 16 }}>
+              <div>
+                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'white', lineHeight: 1 }}>{avgRating}</div>
+                <div className="text-muted">Average Rating</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary-yellow)' }}>{ratedOrders.length}</div>
+                <div className="text-muted">Total Reviews</div>
+              </div>
+            </div>
+
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontStyle: 'italic', margin: 0 }}>
+              {satisfaction.text || "Start collecting feedback to see analysis."}
+            </p>
+          </div>
+
+          <h4 className="text-orange mb-2">Top Items Comparison</h4>
+          <div className="glass-card mb-4" style={{ padding: 16 }}>
+            {Object.entries(itemCounts).sort((a,b) => b[1] - a[1]).slice(0, 5).map(([name, count], index) => {
+              const maxCount = Math.max(...Object.values(itemCounts));
+              const width = (count / maxCount) * 100;
+              return (
+                <div key={name} style={{ marginBottom: 16 }}>
+                  <div className="flex-between mb-1" style={{ fontSize: '0.85rem' }}>
+                    <span style={{ fontWeight: 600 }}>{name}</span>
+                    <span className="text-yellow">{count} Sold</span>
+                  </div>
+                  <div style={{ height: 8, background: 'rgba(255,255,255,0.1)', borderRadius: 4, overflow: 'hidden' }}>
+                    <div 
+                      style={{ 
+                        height: '100%', 
+                        width: `${width}%`, 
+                        background: `linear-gradient(90deg, var(--primary-red), var(--primary-orange))`,
+                        borderRadius: 4,
+                        transition: 'width 1s ease-out'
+                      }} 
+                    />
+                  </div>
+                </div>
+              );
+            })}
+            {Object.keys(itemCounts).length === 0 && <div className="text-muted text-center py-4">No item data yet.</div>}
+          </div>
+
+          <h4 className="text-orange mb-2">Recent Filtered Feedback</h4>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {ratedOrders.slice(-5).reverse().map(order => (
+              <div key={order.id} className="glass-card" style={{ padding: 12, fontSize: '0.9rem' }}>
+                <div className="flex-between mb-1">
+                  <span className="text-yellow" style={{ fontWeight: 'bold' }}>Order #{order.orderNumber}</span>
+                  <div style={{ display: 'flex', gap: 2 }}>
+                    {[1,2,3,4,5].map(s => <span key={s} style={{ color: s <= order.rating ? 'var(--primary-yellow)' : 'rgba(255,255,255,0.1)' }}>★</span>)}
+                  </div>
+                </div>
+                {order.feedback && <div style={{ color: 'white', borderLeft: '2px solid var(--primary-orange)', paddingLeft: 8, margin: '4px 0' }}>"{order.feedback}"</div>}
+                <div className="text-muted" style={{ fontSize: '0.75rem' }}>- {order.user?.name}</div>
+              </div>
+            ))}
+            {ratedOrders.length === 0 && <div className="text-muted text-center py-4">No reviews yet.</div>}
+          </div>
+        </div>
+      ) : viewMode === 'active' ? (
         <>
           <h3 className="text-orange mb-4">Active Orders ({orders.length})</h3>
           
@@ -162,6 +318,15 @@ export default function Dashboard() {
                       <span style={{ fontSize: '0.9rem', fontWeight: order.status.delivered ? 'bold' : 'normal', color: order.status.delivered ? 'var(--primary-yellow)' : 'white' }}>Delivered</span>
                     </label>
                   </div>
+
+                  {order.rating && (
+                    <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(0,0,0,0.2)', borderRadius: 12, border: '1px solid rgba(255,192,0,0.1)' }}>
+                      <div style={{ display: 'flex', gap: 4, marginBottom: 4 }}>
+                        {[1,2,3,4,5].map(s => <span key={s} style={{ color: s <= order.rating ? 'var(--primary-yellow)' : 'rgba(255,255,255,0.1)', fontSize: '1rem' }}>★</span>)}
+                      </div>
+                      {order.feedback && <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>"{order.feedback}"</div>}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -217,6 +382,15 @@ export default function Dashboard() {
                           <span>Total</span>
                           <span>₹{order.total}</span>
                         </div>
+
+                        {order.rating && (
+                          <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(0,0,0,0.2)', borderRadius: 10, border: '1px dotted rgba(255,192,0,0.3)' }}>
+                            <div style={{ display: 'flex', gap: 3, marginBottom: 2 }}>
+                              {[1,2,3,4,5].map(s => <span key={s} style={{ color: s <= order.rating ? 'var(--primary-yellow)' : 'rgba(255,255,255,0.1)', fontSize: '0.8rem' }}>★</span>)}
+                            </div>
+                            {order.feedback && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>"{order.feedback}"</div>}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

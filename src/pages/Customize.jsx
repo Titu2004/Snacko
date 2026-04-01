@@ -15,7 +15,7 @@ const BAG_OPTIONS = [
 ];
 
 const VEGGIES = ['Onion', 'Cucumber', 'Sweet Corn', 'Tomato', 'Coriander Leaves', 'Chilli'];
-const SAUCES = ['Tandoori Mayo', 'Liquid Cheese'];
+const SAUCES = ['Tandoori Mayo', 'Liquid Cheese', 'Peri Peri', 'Mayo', 'Honey Mustard', 'Mint Chutney'];
 
 export default function Customize() {
   const navigate = useNavigate();

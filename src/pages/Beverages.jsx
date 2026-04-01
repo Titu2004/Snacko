@@ -4,6 +4,8 @@ import { useStore } from '../store';
 import { Coffee, Plus } from 'lucide-react';
 
 const BEVERAGES_LIST = [
+  { id: 'coke', name: 'Coke', type: 'beverage', price: 40 },
+  { id: 'pepsi', name: 'Pepsi', type: 'beverage', price: 40 },
   { id: 'lemon_soda', name: 'Lemon Soda', type: 'beverage', price: 40 },
   { id: 'blue_lagoon', name: 'Blue Lagoon', type: 'beverage', price: 40 },
   { id: 'aam_panna', name: 'Aam Panna', type: 'beverage', price: 40 }
