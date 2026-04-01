@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Chewy&display=swap');
 
 :root {
-  --bg-color: #1a0f0a;
-  --bg-card: #2c1a12;
-  --primary-red: #D72323;
-  --primary-orange: #FF5B00;
-  --primary-yellow: #FFC000;
-  --text-main: #ffffff;
-  --text-muted: #a6948a;
+  --bg-color: #fce8e3;
+  --bg-card: #ffffff;
+  --primary-red: #E63946;
+  --primary-orange: #FF6B35;
+  --primary-yellow: #F4A261;
+  --text-main: #3d1c10;
+  --text-muted: #8a6c62;
   
   --font-heading: 'Chewy', system-ui;
   --font-body: 'Outfit', sans-serif;
@@ -44,7 +44,7 @@ h1, h2, h3, h4 {
   font-size: 1.1rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 0 #cc4900;
+  box-shadow: 0 4px 0 #cc4919;
   text-transform: uppercase;
   position: relative;
   overflow: hidden;
@@ -52,22 +52,22 @@ h1, h2, h3, h4 {
 
 .btn:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #cc4900;
+  box-shadow: 0 2px 0 #cc4919;
 }
 
-.btn.primary { background-color: var(--primary-red); box-shadow: 0 4px 0 #a91c1c; }
-.btn.primary:active { box-shadow: 0 2px 0 #a91c1c; }
+.btn.primary { background-color: var(--primary-red); box-shadow: 0 4px 0 #b82732; }
+.btn.primary:active { box-shadow: 0 2px 0 #b82732; }
 
 .btn.secondary { 
   background-color: var(--bg-card); 
   color: var(--text-main); 
-  box-shadow: 0 4px 0 #1b0f0b; 
+  box-shadow: 0 4px 0 #e8d0ca; 
   border: 1px solid var(--text-muted); 
 }
-.btn.secondary:active { box-shadow: 0 2px 0 #1b0f0b; }
+.btn.secondary:active { box-shadow: 0 2px 0 #e8d0ca; }
 
-.btn.yellow { background-color: var(--primary-yellow); color: #1a0f0a; box-shadow: 0 4px 0 #cc9900; }
-.btn.yellow:active { box-shadow: 0 2px 0 #cc9900; }
+.btn.yellow { background-color: var(--primary-yellow); color: #ffffff; box-shadow: 0 4px 0 #c47d42; }
+.btn.yellow:active { box-shadow: 0 2px 0 #c47d42; }
 
 .btn:disabled {
   opacity: 0.6;
@@ -94,7 +94,7 @@ h1, h2, h3, h4 {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(26, 15, 10, 0.85);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
   padding: 16px 20px;
   display: flex;
@@ -107,7 +107,7 @@ h1, h2, h3, h4 {
   font-family: var(--font-heading);
   font-size: 2.2rem;
   color: var(--primary-yellow);
-  text-shadow: 2px 2px 0 var(--primary-red), 4px 4px 0 #000;
+  text-shadow: 2px 2px 0 var(--primary-red), 4px 4px 0 rgba(0,0,0,0.15);
   margin: 0;
   line-height: 1;
 }
@@ -136,6 +136,7 @@ h1, h2, h3, h4 {
 .icon-btn:active {
   transform: scale(0.95);
   background: var(--primary-red);
+  color: white;
 }
 
 .cart-badge {
@@ -171,7 +172,7 @@ input[type="text"], input[type="tel"], input[type="password"] {
   border-radius: 8px;
   border: 2px solid var(--primary-orange);
   background: var(--bg-card);
-  color: white;
+  color: var(--text-main);
   font-family: var(--font-body);
   font-size: 1.1rem;
   box-sizing: border-box;
@@ -183,11 +184,11 @@ input:focus {
 
 /* Cards */
 .glass-card {
-  background: linear-gradient(145deg, var(--bg-card), #22120b);
+  background: #ffffff;
   border-radius: 16px;
   padding: 24px;
-  border: 1px solid rgba(255, 91, 0, 0.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 107, 53, 0.15);
+  box-shadow: 0 12px 32px rgba(220, 130, 115, 0.12);
 }
 
 /* Utilities */

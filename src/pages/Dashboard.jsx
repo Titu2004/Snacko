@@ -189,7 +189,7 @@ export default function Dashboard() {
 
             <div className="flex-between" style={{ background: 'rgba(0,0,0,0.2)', padding: 16, borderRadius: 12, marginBottom: 16 }}>
               <div>
-                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'white', lineHeight: 1 }}>{avgRating}</div>
+                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1 }}>{avgRating}</div>
                 <div className="text-muted">Average Rating</div>
               </div>
               <div style={{ textAlign: 'right' }}>
@@ -241,7 +241,7 @@ export default function Dashboard() {
                     {[1,2,3,4,5].map(s => <span key={s} style={{ color: s <= order.rating ? 'var(--primary-yellow)' : 'rgba(255,255,255,0.1)' }}>★</span>)}
                   </div>
                 </div>
-                {order.feedback && <div style={{ color: 'white', borderLeft: '2px solid var(--primary-orange)', paddingLeft: 8, margin: '4px 0' }}>"{order.feedback}"</div>}
+                {order.feedback && <div style={{ color: 'var(--text-main)', borderLeft: '2px solid var(--primary-orange)', paddingLeft: 8, margin: '4px 0' }}>"{order.feedback}"</div>}
                 <div className="text-muted" style={{ fontSize: '0.75rem' }}>- {order.user?.name}</div>
               </div>
             ))}

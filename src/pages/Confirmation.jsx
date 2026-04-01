@@ -37,7 +37,7 @@ export default function Confirmation() {
       
       <div className="glass-card mt-4 mb-4" style={{ padding: 24 }}>
         <h3 className="text-orange mb-1" style={{ fontSize: '1rem' }}>Order Number</h3>
-        <div className="fire-text" style={{ fontSize: '4rem', fontFamily: 'var(--font-heading)', color: 'white', lineHeight: 1 }}>
+        <div className="fire-text" style={{ fontSize: '4rem', fontFamily: 'var(--font-heading)', color: 'var(--text-main)', lineHeight: 1 }}>
           #{latestOrder.orderNumber}
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function Confirmation() {
                 border: '1px solid rgba(255,255,255,0.1)',
                 borderRadius: 12,
                 padding: '12px 12px 12px 40px',
-                color: 'white',
+                color: 'var(--text-main)',
                 fontFamily: 'inherit',
                 minHeight: 80,
                 resize: 'none'

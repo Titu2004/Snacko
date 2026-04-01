@@ -4,18 +4,14 @@ import { useStore } from '../store';
 import { Check } from 'lucide-react';
 
 const BAG_OPTIONS = [
-  { id: 'kurkure_orange', name: 'Kurkure – Orange', price: 50 },
-  { id: 'lays_green', name: 'Lay’s – Green', price: 50 },
-  { id: 'lays_blue', name: 'Lay’s – Blue', price: 50 },
-  { id: 'doritos_red', name: 'Doritos – Red', price: 50 },
-  { id: 'doritos_purple', name: 'Doritos – Purple', price: 50 },
-  { id: 'tedhe_medhe', name: 'Tedhe Medhe', price: 50 },
-  { id: 'mad_angles_red', name: 'Mad Angles – Red', price: 50 },
-  { id: 'uncle_chips_green', name: 'Uncle Chips – Green', price: 50 }
+  { id: 'kurkure_orange', name: 'Kurkure – Orange', price: 60 },
+  { id: 'lays_green', name: 'Lay’s – Green', price: 60 },
+  { id: 'lays_blue', name: 'Lay’s – Blue', price: 60 },
+  { id: 'doritos_purple', name: 'Doritos – Purple', price: 60 }
 ];
 
-const VEGGIES = ['Onion', 'Cucumber', 'Sweet Corn', 'Tomato', 'Coriander Leaves', 'Chilli'];
-const SAUCES = ['Tandoori Mayo', 'Liquid Cheese', 'Peri Peri', 'Mayo', 'Honey Mustard', 'Mint Chutney'];
+const VEGGIES = ['Onion', 'Sweet Corn', 'Tomato', 'Coriander Leaves'];
+const SAUCES = ['Tandoori Mayo', 'Liquid Cheese'];
 
 export default function Customize() {
   const navigate = useNavigate();
@@ -59,9 +55,9 @@ export default function Customize() {
       {step === 1 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {BAG_OPTIONS.map(bag => (
-            <div 
+            <div
               key={bag.id}
-              className="glass-card" 
+              className="glass-card"
               style={{
                 cursor: 'pointer',
                 borderColor: selectedBag?.id === bag.id ? 'var(--primary-orange)' : 'rgba(255,255,255,0.1)',
@@ -83,9 +79,9 @@ export default function Customize() {
               </div>
             </div>
           ))}
-          
-          <button 
-            className="btn primary w-full mt-4" 
+
+          <button
+            className="btn primary w-full mt-4"
             disabled={!selectedBag}
             onClick={() => setStep(2)}
           >
@@ -100,7 +96,7 @@ export default function Customize() {
           <h3 className="text-yellow">Veggies (Multi-Select)</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 24 }}>
             {VEGGIES.map(v => (
-              <button 
+              <button
                 key={v}
                 className={`btn ${selectedVeggies.includes(v) ? 'primary' : 'secondary'}`}
                 style={{ padding: '8px 16px', fontSize: '0.9rem', flex: '1 0 calc(33% - 10px)' }}
@@ -114,7 +110,7 @@ export default function Customize() {
           <h3 className="text-yellow">Sauces (Multi-Select)</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 24 }}>
             {SAUCES.map(s => (
-              <button 
+              <button
                 key={s}
                 className={`btn ${selectedSauces.includes(s) ? 'primary' : 'secondary'}`}
                 style={{ padding: '8px 16px', fontSize: '0.9rem', flex: '1 0 calc(33% - 10px)' }}

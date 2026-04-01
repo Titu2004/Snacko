@@ -13,7 +13,7 @@ import {
   writeBatch
 } from 'firebase/firestore';
 
-export const calculateCartTotals = (cart) => {
+export const calculateCartTotals = (cart, redeemedPoints = 0) => {
   let subtotal = 0;
   let numBags = 0;
   let numBeverages = 0;
@@ -24,41 +24,70 @@ export const calculateCartTotals = (cart) => {
     if (item.type === 'beverage') numBeverages++;
   });
 
-  let discount = 0;
+  let comboDiscount = 0;
   let appliedDiscounts = [];
 
   let b = numBags;
   let bev = numBeverages;
 
   while (b >= 2 && bev >= 2) {
-    discount += 30; b -= 2; bev -= 2;
+    comboDiscount += 30; b -= 2; bev -= 2;
     appliedDiscounts.push("2 Snackos + 2 Beverages (-₹30)");
   }
   while (b >= 2 && bev >= 1) {
-    discount += 20; b -= 2; bev -= 1;
+    comboDiscount += 20; b -= 2; bev -= 1;
     appliedDiscounts.push("2 Snackos + 1 Beverage (-₹20)");
   }
   while (b >= 1 && bev >= 2) {
-    discount += 20; b -= 1; bev -= 2;
+    comboDiscount += 20; b -= 1; bev -= 2;
     appliedDiscounts.push("1 Snacko + 2 Beverages (-₹20)");
   }
   while (bev >= 3) {
-    discount += 20; bev -= 3;
+    comboDiscount += 20; bev -= 3;
     appliedDiscounts.push("3 Beverages (-₹20)");
   }
   while (b >= 1 && bev >= 1) {
-    discount += 10; b -= 1; bev -= 1;
+    comboDiscount += 10; b -= 1; bev -= 1;
     appliedDiscounts.push("1 Snacko + 1 Beverage (-₹10)");
   }
 
-  return { subtotal, discount, total: subtotal - discount, appliedDiscounts };
+  // Point Redemption: 5 points = ₹1
+  let pointsValue = (redeemedPoints || 0) / 5;
+  
+  // Total discount limit: 40% of subtotal
+  const maxAllowedDiscount = subtotal * 0.4;
+  let totalPotentialDiscount = comboDiscount + pointsValue;
+  
+  let finalDiscount = totalPotentialDiscount;
+  let pointDiscountApplied = pointsValue;
+
+  if (totalPotentialDiscount > maxAllowedDiscount) {
+    finalDiscount = maxAllowedDiscount;
+    pointDiscountApplied = maxAllowedDiscount - comboDiscount;
+    if (pointDiscountApplied < 0) pointDiscountApplied = 0;
+    appliedDiscounts.push(`Total Discount Capped at 40% (-₹${finalDiscount.toFixed(0)})`);
+  }
+
+  return { 
+    subtotal, 
+    discount: comboDiscount, 
+    pointDiscount: pointDiscountApplied, 
+    total: subtotal - finalDiscount, 
+    appliedDiscounts 
+  };
 };
 
 export const useStore = create(
   persist(
     (set, get) => ({
-      user: { name: '', phone: '' },
-      setUser: (user) => set({ user }),
+      user: { name: '', phone: '', points: 0 },
+      setUser: (user) => set((state) => ({ user: { ...state.user, ...user } })),
+      addPoints: (amount) => set((state) => ({ 
+        user: { ...state.user, points: (state.user.points || 0) + amount } 
+      })),
+      usePoints: (amount) => set((state) => ({ 
+        user: { ...state.user, points: Math.max(0, (state.user.points || 0) - amount) } 
+      })),
       
       cart: [],
       addToCart: (item) => set((state) => ({ cart: [...state.cart, { ...item, id: Date.now() }] })),

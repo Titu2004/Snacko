@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingCart, ArrowLeft } from 'lucide-react';
+import { ShoppingCart, ArrowLeft, Trophy } from 'lucide-react';
 import { useStore } from './store';
 
 import Home from './pages/Home';
@@ -20,6 +20,7 @@ function Header() {
   const cart = useStore(state => state.cart);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  const user = useStore(state => state.user);
   const isHome = location.pathname === '/';
   const isDashboard = location.pathname === '/dashboard';
 
@@ -33,6 +34,12 @@ function Header() {
             </button>
           )}
           <h1 className="brand-text" onClick={() => navigate('/')} style={{cursor: 'pointer'}}>Snacko</h1>
+          {(user.points > 0 && !isDashboard) && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,192,0,0.1)', padding: '4px 10px', borderRadius: 20, border: '1px solid var(--primary-yellow)' }}>
+              <Trophy size={14} color="var(--primary-yellow)" />
+              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--primary-yellow)' }}>{user.points}</span>
+            </div>
+          )}
         </div>
         
         {!isDashboard && (
