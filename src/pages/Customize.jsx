@@ -7,7 +7,7 @@ const BAG_OPTIONS = [
   { id: 'kurkure_orange', name: 'Kurkure – Orange', price: 60 },
   { id: 'lays_green', name: 'Lay’s – Green', price: 60 },
   { id: 'lays_blue', name: 'Lay’s – Blue', price: 60 },
-  { id: 'doritos_purple', name: 'Doritos – Purple', price: 60 }
+  { id: 'doritos', name: 'Doritos', price: 60 }
 ];
 
 const VEGGIES = ['Onion', 'Sweet Corn', 'Tomato', 'Coriander Leaves'];

@@ -43,8 +43,8 @@ export const calculateCartTotals = (cart, redeemedPoints = 0) => {
     appliedDiscounts.push("1 Snacko + 2 Beverages (-₹20)");
   }
   while (bev >= 3) {
-    comboDiscount += 20; bev -= 3;
-    appliedDiscounts.push("3 Beverages (-₹20)");
+    comboDiscount += 50; bev -= 3;
+    appliedDiscounts.push("3 Beverages (-₹50)");
   }
   while (b >= 1 && bev >= 1) {
     comboDiscount += 10; b -= 1; bev -= 1;
@@ -88,6 +88,9 @@ export const useStore = create(
       usePoints: (amount) => set((state) => ({ 
         user: { ...state.user, points: Math.max(0, (state.user.points || 0) - amount) } 
       })),
+      
+      hasPlayedGame: false,
+      setHasPlayedGame: (played) => set({ hasPlayedGame: played }),
       
       cart: [],
       addToCart: (item) => set((state) => ({ cart: [...state.cart, { ...item, id: Date.now() }] })),

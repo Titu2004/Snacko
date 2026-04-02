@@ -23,12 +23,13 @@ function Header() {
   const user = useStore(state => state.user);
   const isHome = location.pathname === '/';
   const isDashboard = location.pathname === '/dashboard';
+  const hasPlayedGame = useStore(state => state.hasPlayedGame);
 
   return (
     <>
       <header className="glass-header">
         <div className="header-controls">
-          {(!isHome && !isDashboard) && (
+          {(!isHome && !isDashboard && !(location.pathname === '/checkout' && hasPlayedGame)) && (
             <button className="icon-btn" onClick={() => navigate(-1)}>
               <ArrowLeft size={24} />
             </button>

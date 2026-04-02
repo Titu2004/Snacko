@@ -20,6 +20,7 @@ export default function Checkout() {
   const handleGamePoints = (pts) => {
     setGamePoints(pts);
     setGamePlayed(true);
+    useStore.getState().setHasPlayedGame(true);
   };
 
   const handleCheckout = () => {
@@ -44,6 +45,7 @@ export default function Checkout() {
     });
     
     clearCart();
+    useStore.getState().setHasPlayedGame(false);
     navigate('/confirmation');
   };
 

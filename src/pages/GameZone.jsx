@@ -43,7 +43,7 @@ export default function GameZone() {
       const x = Math.random() * 85 + 5; // 5% to 90%
       const y = Math.random() * 70 + 10; // 10% to 80%
       const size = Math.random() * 20 + 30; // 30px to 50px
-      const duration = Math.max(128, 320 - score * 8); // Gets insanely fast
+      const duration = Math.max(512, 1280 - score * 32); // Gets insanely fast
 
       setChillies(prev => [...prev, { id, x, y, size, duration }]);
 
@@ -51,7 +51,7 @@ export default function GameZone() {
       setTimeout(() => {
         setChillies(prev => prev.filter(c => c.id !== id));
       }, duration);
-    }, 128);
+    }, 512);
 
     return () => clearInterval(spawn);
   }, [isPlaying, score]);

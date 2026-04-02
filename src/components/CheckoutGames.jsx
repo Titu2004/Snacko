@@ -23,8 +23,8 @@ function ChilliPop({ onComplete }) {
       const y = Math.random() * 65 + 10;
       const size = Math.random() * 18 + 32;
       setChillies(prev => [...prev, { id, x, y, size }]);
-      setTimeout(() => setChillies(prev => prev.filter(c => c.id !== id)), 288);
-    }, 112);
+      setTimeout(() => setChillies(prev => prev.filter(c => c.id !== id)), 1152);
+    }, 448);
     return () => clearInterval(spawn);
   }, [gameOver]);
 
@@ -46,7 +46,7 @@ function ChilliPop({ onComplete }) {
           position: 'absolute', left: `${c.x}%`, top: `${c.y}%`,
           width: c.size, height: c.size, background: 'none', border: 'none',
           cursor: 'pointer', fontSize: `${c.size * 0.75}px`, padding: 0,
-          animation: 'chilliPop 1.8s ease-out forwards'
+          animation: 'chilliPop 7.2s ease-out forwards'
         }}>🔥</button>
       ))}
       {gameOver && (
@@ -431,10 +431,6 @@ export default function CheckoutGames({ onPointsEarned }) {
         <div>
           <div className="flex-between mb-3">
             <span className="text-yellow" style={{ fontWeight: 800 }}>{selectedGame.emoji} {selectedGame.name}</span>
-            <button onClick={() => setSelectedGame(null)} className="text-muted"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              ← Pick another
-            </button>
           </div>
           <selectedGame.component onComplete={handleComplete} />
         </div>

@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { ShoppingBag, Coffee, Tag } from 'lucide-react';
 
 const OFFERS = [
-  { title: "Double Trouble", desc: "2 Snackos + 2 Drinks", original: 180, total: 150, save: 30 },
-  { title: "Trio Quench", desc: "Any 3 Beverages", original: 120, total: 100, save: 20 },
-  { title: "Snackos For All", desc: "2 Snackos + 1 Drink", original: 140, total: 120, save: 20 },
-  { title: "More to Chug", desc: "1 Snacko + 2 Drinks", original: 130, total: 110, save: 20 },
-  { title: "Snack & Sip", desc: "1 Snacko + 1 Drink", original: 90, total: 80, save: 10 },
+  { title: "Double Trouble", desc: "2 Snackos + 2 Drinks", original: 220, total: 190, save: 30 },
+  { title: "Snackos For All", desc: "2 Snackos + 1 Drink", original: 170, total: 150, save: 20 },
+  { title: "More to Chug", desc: "1 Snacko + 2 Drinks", original: 160, total: 140, save: 20 },
+  { title: "Trio Quench", desc: "Any 3 Beverages", original: 150, total: 100, save: 50 },
+  { title: "Snack & Sip", desc: "1 Snacko + 1 Drink", original: 110, total: 100, save: 10 },
 ];
 
 export default function Menu() {
